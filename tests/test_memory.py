@@ -160,3 +160,72 @@ def test_rejects_empty_secret():
 
     with pytest.raises(ValueError, match="secret must not be empty"):
         memory.remember("")
+
+
+def test_default_session_ttl():
+    memory = SessionMemory()
+
+    assert memory.ttl_seconds == 3600
+
+
+def test_custom_session_ttl():
+    memory = SessionMemory(ttl_seconds=1800)
+
+    assert memory.ttl_seconds == 1800
+
+
+def test_expired_session_clears_secrets(monkeypatch):
+    current_time = [100.0]
+
+    monkeypatch.setattr(
+        "agentguard.memory.time.monotonic",
+        lambda: current_time[0]
+    )
+
+    memory = SessionMemory(ttl_seconds=10)
+    memory.remember("sk-secret12345678")
+
+    current_time[0] += 10
+
+    assert not memory.contains("sk-secret12345678")
+    assert memory.total_bytes == 0
+    assert len(memory.secrets) == 0
+
+def test_expired_session_rejects_new_secrets(monkeypatch):
+    current_time = [100.0]
+
+    monkeypatch.setattr(
+        "agentguard.memory.time.monotonic",
+        lambda: current_time[0]
+    )
+
+    memory = SessionMemory(ttl_seconds=10)
+    memory.remember("secret_one")
+
+    current_time[0] += 10
+
+    with pytest.raises(RuntimeError, match="Session has expired"):
+        memory.remember("secret_two")
+
+    assert len(memory.secrets) == 0
+
+
+def test_clear_restarts_session_lifetime(monkeypatch):
+    current_time = [100.0]
+
+    monkeypatch.setattr(
+        "agentguard.memory.time.monotonic",
+        lambda: current_time[0]
+    )
+
+    memory = SessionMemory(ttl_seconds=10)
+    memory.remember("secret_one")
+
+    current_time[0] += 9
+    memory.clear()
+
+    memory.remember("secret_two")
+
+    current_time[0] += 9
+
+    assert memory.contains("secret_two")
