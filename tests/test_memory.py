@@ -153,3 +153,10 @@ def test_rejects_non_positive_byte_limit(value):
 def test_rejects_invalid_byte_limit_type(value):
     with pytest.raises(TypeError, match="max_bytes must be an integer"):
         SessionMemory(max_bytes=value)
+
+
+def test_rejects_empty_secret():
+    memory = SessionMemory()
+
+    with pytest.raises(ValueError, match="secret must not be empty"):
+        memory.remember("")

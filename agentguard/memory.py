@@ -22,6 +22,9 @@ class SessionMemory:
         if not isinstance(secret, str):
             raise TypeError("secret must be a string")
 
+        if not secret:
+            raise ValueError("secret must not be empty")
+
         if secret in self.secrets:
             return
 
