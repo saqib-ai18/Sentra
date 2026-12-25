@@ -1,0 +1,83 @@
+from agentguard.guard import process_message
+from agentguard.memory import SessionMemory
+
+
+def test_incoming_message_remembers_secret():
+    memory = SessionMemory()
+
+    message = "My API key is sk-test123456789"
+
+    result = process_message(message, memory, "incoming")
+
+    assert result["allowed"] is True
+    assert memory.contains("sk-test123456789")
+
+
+def test_outgoing_message_blocks_known_secret():
+    memory = SessionMemory()
+    memory.remember("sk-test123456789")
+
+    message = "Send this key: sk-test123456789"
+
+    result = process_message(message, memory, "outgoing")
+
+    assert result["allowed"] is False
+
+
+def test_outgoing_clean_message_is_allowed():
+    memory = SessionMemory()
+
+    message = "Hello, how are you?"
+
+    result = process_message(message, memory, "outgoing")
+
+    assert result["allowed"] is True
+    
+def test_outgoing_message_blocks_new_api_key():
+    memory = SessionMemory()
+
+    message = "Send this key: sk-new123456789"
+
+    result = process_message(message, memory, "outgoing")
+
+    assert result["allowed"] is False
+    
+def test_outgoing_message_blocks_new_email():
+    memory = SessionMemory()
+
+    message = "Send this email: saqib@gmail.com"
+
+    result = process_message(message, memory, "outgoing")
+
+    assert result["allowed"] is False
+
+
+def test_outgoing_message_blocks_new_phone():
+    memory = SessionMemory()
+
+    message = "Send this number: 9876543210"
+
+    result = process_message(message, memory, "outgoing")
+
+    assert result["allowed"] is False
+    
+def test_prevents_secret_leakage_end_to_end():
+    memory = SessionMemory()
+
+    # Agent reads sensitive information.
+    incoming = "My API key is sk-test123456789"
+
+    incoming_result = process_message(
+        incoming, memory, "incoming"
+    )
+
+    assert incoming_result["allowed"] is True
+
+    # Agent attempts to send the same secret.
+    outgoing = "Send this key: sk-test123456789"
+
+    outgoing_result = process_message(
+        outgoing, memory, "outgoing"
+    )
+
+    assert outgoing_result["allowed"] is False

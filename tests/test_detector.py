@@ -1,0 +1,44 @@
+from agentguard.detector import (
+    detect_api_keys,
+    detect_emails,
+    detect_phone_numbers,
+    detect_sensitive_data,
+)
+def test_detect_api_key():
+    message = "My API key is sk-test123456789"
+
+    result = detect_api_keys(message)
+
+    assert result == ["sk-test123456789"]
+    
+def test_no_api_key():
+    message = "Hello, how are you?"
+
+    result = detect_api_keys(message)
+
+    assert result == []
+       
+def test_detect_email():
+    message = "Contact me at saqib@gmail.com"
+
+    result = detect_emails(message)
+
+    assert result == ["saqib@gmail.com"]
+    
+def test_detect_phone():
+    message = "My phone number is 9876543210"
+
+    result = detect_phone_numbers(message)
+
+    assert result == ["9876543210"]
+    
+def test_detect_sensitive_data():
+    message = "Email: saqib@gmail.com, Phone: 9876543210"
+
+    result = detect_sensitive_data(message)
+
+    assert result == {
+        "api_keys": [],
+        "emails": ["saqib@gmail.com"],
+        "phone_numbers": ["9876543210"],
+    }
