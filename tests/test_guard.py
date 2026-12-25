@@ -108,3 +108,28 @@ def test_rejects_unsupported_direction():
 
     with pytest.raises(ValueError, match="Unsupported message direction"):
         process_message("Hello", memory, "invalid")
+
+
+def test_rejects_oversized_message():
+    memory = SessionMemory()
+    message = "a" * 1_000_001
+
+    with pytest.raises(ValueError, match="Message exceeds maximum size"):
+        process_message(message, memory, "incoming")
+
+    assert len(memory.secrets) == 0
+
+
+def test_rejects_oversized_outgoing_message():
+    memory = SessionMemory()
+    message = "a" * 1_000_001
+
+    with pytest.raises(ValueError, match="Message exceeds maximum size"):
+        process_message(message, memory, "outgoing")
+
+def test_rejects_message_exceeding_limit_in_utf8_bytes():
+    memory = SessionMemory()
+    message = "é" * 500_001
+
+    with pytest.raises(ValueError, match="Message exceeds maximum size"):
+        process_message(message, memory, "incoming")
