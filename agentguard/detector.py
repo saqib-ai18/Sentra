@@ -2,7 +2,7 @@ import re
 
 
 def detect_api_keys(text):
-    pattern = r"sk-[a-zA-Z0-9]{8,}"
+    pattern = r"(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{8,}(?![A-Za-z0-9_-])"
     matches = re.findall(pattern, text)
     return matches
 

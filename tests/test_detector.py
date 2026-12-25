@@ -10,28 +10,28 @@ def test_detect_api_key():
     result = detect_api_keys(message)
 
     assert result == ["sk-test123456789"]
-    
+
 def test_no_api_key():
     message = "Hello, how are you?"
 
     result = detect_api_keys(message)
 
     assert result == []
-       
+
 def test_detect_email():
     message = "Contact me at saqib@gmail.com"
 
     result = detect_emails(message)
 
     assert result == ["saqib@gmail.com"]
-    
+
 def test_detect_phone():
     message = "My phone number is 9876543210"
 
     result = detect_phone_numbers(message)
 
     assert result == ["9876543210"]
-    
+
 def test_detect_sensitive_data():
     message = "Email: saqib@gmail.com, Phone: 9876543210"
 
@@ -42,3 +42,20 @@ def test_detect_sensitive_data():
         "emails": ["saqib@gmail.com"],
         "phone_numbers": ["9876543210"],
     }
+
+def test_detect_api_key_with_hyphens():
+    message = "API key: sk-proj-test123456789"
+
+    assert detect_api_keys(message) == ["sk-proj-test123456789"]
+
+
+def test_detect_api_key_with_underscores():
+    message = "API key: sk-test_123456789"
+
+    assert detect_api_keys(message) == ["sk-test_123456789"]
+
+
+def test_ignore_api_key_inside_larger_identifier():
+    message = "identifier_sk-test123456789"
+
+    assert detect_api_keys(message) == []
