@@ -8,7 +8,17 @@ def detect_api_keys(text):
 
 
 def detect_emails(text):
-    pattern = r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+    pattern = (
+        r"(?<![A-Za-z0-9._%+-])"
+        r"[A-Za-z0-9_%+-]+"
+        r"(?:\.[A-Za-z0-9_%+-]+)*"
+        r"@"
+        r"[A-Za-z0-9-]+"
+        r"(?:\.[A-Za-z0-9-]+)*"
+        r"\.[A-Za-z]{2,}"
+        r"(?![A-Za-z0-9._-])"
+    )
+
     matches = re.findall(pattern, text)
     return matches
 

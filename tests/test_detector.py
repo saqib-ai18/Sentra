@@ -59,3 +59,20 @@ def test_ignore_api_key_inside_larger_identifier():
     message = "identifier_sk-test123456789"
 
     assert detect_api_keys(message) == []
+
+def test_detect_email_with_plus():
+    message = "Contact: saqib+work@gmail.com"
+
+    assert detect_emails(message) == ["saqib+work@gmail.com"]
+
+
+def test_ignore_email_with_consecutive_dots():
+    message = "Invalid: saqib..work@gmail.com"
+
+    assert detect_emails(message) == []
+
+
+def test_ignore_email_followed_by_identifier_characters():
+    message = "saqib@gmail.com_suffix"
+
+    assert detect_emails(message) == []
