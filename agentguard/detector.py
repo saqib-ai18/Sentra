@@ -23,7 +23,7 @@ def detect_emails(text):
     return matches
 
 def detect_phone_numbers(text):
-    pattern = r"\b[6-9]\d{9}\b"
+    pattern = r"(?<![\d+])(?:\+91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?!\d)"
     matches = re.findall(pattern, text)
     return matches
 

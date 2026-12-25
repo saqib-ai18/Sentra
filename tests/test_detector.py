@@ -76,3 +76,27 @@ def test_ignore_email_followed_by_identifier_characters():
     message = "saqib@gmail.com_suffix"
 
     assert detect_emails(message) == []
+
+
+def test_detect_phone_with_country_code():
+    message = "Call me at +91 9876543210"
+
+    assert detect_phone_numbers(message) == ["+91 9876543210"]
+
+
+def test_detect_phone_with_spaces():
+    message = "My number is 98765 43210"
+
+    assert detect_phone_numbers(message) == ["98765 43210"]
+
+
+def test_detect_phone_with_hyphen():
+    message = "Contact: 98765-43210"
+
+    assert detect_phone_numbers(message) == ["98765-43210"]
+
+
+def test_ignore_phone_inside_larger_number():
+    message = "12398765432109"
+
+    assert detect_phone_numbers(message) == []
