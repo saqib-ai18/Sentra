@@ -40,8 +40,10 @@ class SessionMemory:
             self.secrets.clear()
             self.total_bytes = 0
             return True
-
         return False
+
+    def is_expired(self):
+        return self._check_expiration()
 
     def remember(self, secret):
         if self._check_expiration():
