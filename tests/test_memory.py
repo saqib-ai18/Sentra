@@ -1,4 +1,12 @@
+import pytest
 from agentguard.memory import SessionMemory
+
+
+def test_rejects_non_string_secret():
+    memory = SessionMemory()
+
+    with pytest.raises(TypeError, match="secret must be a string"):
+        memory.remember(None)
 
 
 def test_remember_secret():
@@ -23,4 +31,3 @@ def test_unknown_secret():
     memory = SessionMemory()
 
     assert not memory.contains("sk-unknown123456")
-

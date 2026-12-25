@@ -1,3 +1,4 @@
+import pytest
 from agentguard.guard import process_message
 from agentguard.memory import SessionMemory
 
@@ -32,7 +33,8 @@ def test_outgoing_clean_message_is_allowed():
     result = process_message(message, memory, "outgoing")
 
     assert result["allowed"] is True
-    
+
+
 def test_outgoing_message_blocks_new_api_key():
     memory = SessionMemory()
 
@@ -41,7 +43,8 @@ def test_outgoing_message_blocks_new_api_key():
     result = process_message(message, memory, "outgoing")
 
     assert result["allowed"] is False
-    
+
+
 def test_outgoing_message_blocks_new_email():
     memory = SessionMemory()
 
@@ -60,7 +63,8 @@ def test_outgoing_message_blocks_new_phone():
     result = process_message(message, memory, "outgoing")
 
     assert result["allowed"] is False
-    
+
+
 def test_prevents_secret_leakage_end_to_end():
     memory = SessionMemory()
 
@@ -81,3 +85,26 @@ def test_prevents_secret_leakage_end_to_end():
     )
 
     assert outgoing_result["allowed"] is False
+
+
+def test_rejects_non_string_message():
+    memory = SessionMemory()
+
+    with pytest.raises(TypeError, match="text must be a string"):
+        process_message(None, memory, "incoming")
+
+@pytest.mark.parametrize("invalid_text", [123, [], {}])
+
+
+def test_rejects_other_non_string_messages(invalid_text):
+    memory = SessionMemory()
+
+    with pytest.raises(TypeError, match="text must be a string"):
+        process_message(invalid_text, memory, "incoming")
+
+
+def test_rejects_unsupported_direction():
+    memory = SessionMemory()
+
+    with pytest.raises(ValueError, match="Unsupported message direction"):
+        process_message("Hello", memory, "invalid")

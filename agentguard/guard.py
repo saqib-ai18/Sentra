@@ -4,6 +4,8 @@ from agentguard.policy import apply_policy
 
 
 def process_message(text, memory, direction):
+    if not isinstance(text, str):
+        raise TypeError("text must be a string")
 
     if not isinstance(memory, SessionMemory):
         raise TypeError("memory must be a SessionMemory instance")
