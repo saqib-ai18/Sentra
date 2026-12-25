@@ -100,3 +100,9 @@ def test_ignore_phone_inside_larger_number():
     message = "12398765432109"
 
     assert detect_phone_numbers(message) == []
+
+
+def test_ignore_phone_inside_alphanumeric_identifier():
+    message = "refA9876543210"
+
+    assert detect_phone_numbers(message) == []
