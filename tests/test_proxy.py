@@ -1,9 +1,11 @@
 import asyncio
+import sqlite3
 
 from mcp import Client
 from mcp.server import MCPServer
 
 import agentguard.proxy as proxy
+from agentguard.memory import SessionMemory
 
 
 def test_proxy_forwards_normal_tool_calls(monkeypatch):
@@ -37,7 +39,7 @@ def test_proxy_forwards_normal_tool_calls(monkeypatch):
             )
 
     asyncio.run(run())
-
+    
 def test_proxy_blocks_sensitive_tool_arguments(monkeypatch):
     async def run():
         upstream = MCPServer("Test Upstream")
@@ -68,7 +70,7 @@ def test_proxy_blocks_sensitive_tool_arguments(monkeypatch):
             assert tool_called is False
 
     asyncio.run(run())
-
+    
 def test_proxy_blocks_sensitive_upstream_results(monkeypatch):
     async def run():
         upstream = MCPServer("Test Upstream")
@@ -97,7 +99,7 @@ def test_proxy_blocks_sensitive_upstream_results(monkeypatch):
             )
 
     asyncio.run(run())
-
+    
 def test_proxy_rejects_oversized_arguments(monkeypatch):
     async def run():
         upstream = MCPServer("Test Upstream")
@@ -128,7 +130,7 @@ def test_proxy_rejects_oversized_arguments(monkeypatch):
             assert tool_called is False
 
     asyncio.run(run())
-
+    
 def test_proxy_remembers_secrets_across_tool_calls(monkeypatch):
     async def run():
         upstream = MCPServer("Test Upstream")
@@ -169,7 +171,7 @@ def test_proxy_remembers_secrets_across_tool_calls(monkeypatch):
             assert echo_called is False
 
     asyncio.run(run())
-
+    
 def test_proxy_isolates_memory_between_clients(monkeypatch):
     async def run():
         upstream = MCPServer("Test Upstream")
@@ -193,10 +195,10 @@ def test_proxy_isolates_memory_between_clients(monkeypatch):
             "Client",
             lambda url: Client(upstream),
         )
-
+        
         monkeypatch.setattr(
             proxy,
-            "apply_policy",
+             "apply_policy",
             lambda message, mode: {"allowed": True},
         )
 
@@ -216,7 +218,7 @@ def test_proxy_isolates_memory_between_clients(monkeypatch):
             assert echo_called is True
 
     asyncio.run(run())
-
+    
 def test_proxy_rejects_oversized_upstream_results(monkeypatch):
     async def run():
         upstream = MCPServer("Test Upstream")
@@ -245,3 +247,80 @@ def test_proxy_rejects_oversized_upstream_results(monkeypatch):
             )
 
     asyncio.run(run())
+    
+
+def test_proxy_blocks_sensitive_arguments_when_audit_fails(monkeypatch):
+    async def run():
+        upstream = MCPServer("Test Upstream")
+        tool_called = False
+
+        class FailingAuditLogger:
+            def log_event(self, **kwargs):
+                raise sqlite3.OperationalError("Database unavailable")
+
+        @upstream.tool()
+        def echo(text: str) -> str:
+            """Return supplied text."""
+            nonlocal tool_called
+            tool_called = True
+            return text
+
+        monkeypatch.setattr(
+            proxy,
+            "Client",
+            lambda url: Client(upstream),
+        )
+
+        gateway = proxy.create_proxy_server(
+            "http://test-upstream",
+            FailingAuditLogger(),
+        )
+
+        async with Client(gateway, mode="legacy") as client:
+            result = await client.call_tool(
+                "echo",
+                {"text": "My API key is sk-test123456789"},
+            )
+
+            assert result.is_error
+            assert tool_called is False
+
+    asyncio.run(run())
+
+def test_proxy_blocks_sensitive_result_when_memory_is_full(monkeypatch):
+    async def run():
+        upstream = MCPServer("Test Upstream")
+
+        @upstream.tool()
+        def get_secrets() -> str:
+            """Return two test API keys."""
+            return "Keys: sk-test123456789 and sk-test987654321"
+
+        monkeypatch.setattr(
+            proxy,
+            "Client",
+            lambda url: Client(upstream),
+        )
+
+        monkeypatch.setattr(
+            proxy,
+            "SessionMemory",
+            lambda: SessionMemory(max_secrets=1),
+        )
+
+        gateway = proxy.create_proxy_server("http://test-upstream")
+
+        async with Client(gateway, mode="legacy") as client:
+            result = await client.call_tool("get_secrets", {})
+
+            assert result.is_error
+
+            assert not any(
+                "sk-test123456789" in item.text
+                or "sk-test987654321" in item.text
+                for item in result.content
+                if hasattr(item, "text")
+            )
+
+    asyncio.run(run())
+    
