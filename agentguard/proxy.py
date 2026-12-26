@@ -7,7 +7,6 @@ from mcp import Client
 from mcp.server.lowlevel import Server
 from mcp.types import (
     CallToolResult,
-    ListToolsResult,
     TextContent,
 )
 
@@ -47,11 +46,12 @@ def create_proxy_server(upstream_url):
         upstream = ctx.lifespan_context["upstream"]
 
         try:
-            memory = sessions.get(ctx.session)
+            connection = ctx.session._connection
+            memory = sessions.get(connection)
 
             if memory is None:
                 memory = SessionMemory()
-                sessions[ctx.session] = memory
+                sessions[connection] = memory
 
             arguments = params.arguments or {}
             serialized_arguments = serialize_data(arguments)
@@ -93,7 +93,13 @@ def create_proxy_server(upstream_url):
             # Inspect the complete structured result.
             serialized_result = result.model_dump_json(by_alias=True)
 
+            if len(serialized_result.encode("utf-8")) > MAX_PROXY_MESSAGE_BYTES:
+               raise ValueError("Upstream result exceeds maximum size")
+
             findings = detect_sensitive_data(serialized_result)
+
+
+
 
             if any(findings.values()):
                 for values in findings.values():
