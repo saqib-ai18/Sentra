@@ -281,6 +281,7 @@ The current MCP gateway uses blocking enforcement. Redaction is available in the
 
 ## Project Structure
 
+```text
 Sentra/
 |
 |-- agentguard/
