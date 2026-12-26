@@ -281,40 +281,36 @@ The current MCP gateway uses blocking enforcement. Redaction is available in the
 
 ## Project Structure
 
-```text
 Sentra/
-â”‚
-â”œâ”€â”€ agentguard/
-â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”œâ”€â”€ detector.py
-â”‚   â”œâ”€â”€ guard.py
-â”‚   â”œâ”€â”€ memory.py
-â”‚   â”œâ”€â”€ policy.py
-â”‚   â”œâ”€â”€ proxy.py
-â”‚   â”œâ”€â”€ sessions.py
-â”‚   â””â”€â”€ audit.py
-â”‚
-â”œâ”€â”€ tests/
-â”‚   â”œâ”€â”€ test_detector.py
-â”‚   â”œâ”€â”€ test_guard.py
-â”‚   â”œâ”€â”€ test_mcp_smoke.py
-â”‚   â”œâ”€â”€ test_memory.py
-â”‚   â”œâ”€â”€ test_policy.py
-â”‚   â”œâ”€â”€ test_proxy.py
-â”‚   â”œâ”€â”€ test_sessions.py
-â”‚   â”œâ”€â”€ test_audit.py
-â”‚   â”œâ”€â”€ test_proxy_audit.py
-â”‚   â””â”€â”€ test_proxy_http.py
-â”‚
-â”œâ”€â”€ Dockerfile
-â”œâ”€â”€ .dockerignore
-â”œâ”€â”€ .gitignore
-â”œâ”€â”€ requirements.txt
-â”œâ”€â”€ requirements-dev.txt
-â””â”€â”€ README.md
-```
-
----
+|
+|-- agentguard/
+|   |-- __init__.py
+|   |-- detector.py
+|   |-- guard.py
+|   |-- memory.py
+|   |-- policy.py
+|   |-- proxy.py
+|   |-- sessions.py
+|   |-- audit.py
+|
+|-- tests/
+|   |-- test_detector.py
+|   |-- test_guard.py
+|   |-- test_mcp_smoke.py
+|   |-- test_memory.py
+|   |-- test_policy.py
+|   |-- test_proxy.py
+|   |-- test_sessions.py
+|   |-- test_audit.py
+|   |-- test_proxy_audit.py
+|   |-- test_proxy_http.py
+|
+|-- Dockerfile
+|-- .dockerignore
+|-- .gitignore
+|-- requirements.txt
+|-- requirements-dev.txt
+|-- README.md
 
 ## Getting Started
 
