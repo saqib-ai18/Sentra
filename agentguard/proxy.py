@@ -3,9 +3,10 @@ import os
 from contextlib import asynccontextmanager
 from weakref import WeakKeyDictionary
 
-from mcp import Client
+from mcp import Client, server
 from mcp.server.lowlevel import Server
 from mcp.types import CallToolResult, TextContent
+from mcp.server.transport_security import TransportSecuritySettings
 
 from agentguard.audit import AuditLogger
 from agentguard.detector import detect_sensitive_data
@@ -194,6 +195,11 @@ def create_app():
 
     server = create_proxy_server(upstream_url, audit_logger)
 
+    transport_security = TransportSecuritySettings(
+    allowed_hosts=["sentra-kr6u.onrender.com"],
+    )
+
     return server.streamable_http_app(
         streamable_http_path="/mcp",
+        transport_security=transport_security,
     )
