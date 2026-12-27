@@ -19,8 +19,10 @@ The goal is to introduce a security enforcement layer into agentic AI workflows 
 - Project Structure
 - Getting Started
 - Docker Deployment
+- Live Deployment
 - Testing
-- Security Design
+- Production Verification
+- Security Design Considerations
 - Current Limitations
 - Future Improvements
 - Author
@@ -312,6 +314,9 @@ Sentra/
 |-- requirements.txt
 |-- requirements-dev.txt
 |-- README.md
+```
+
+---
 
 ## Getting Started
 
@@ -413,6 +418,47 @@ The named Docker volume `sentra-data` stores the SQLite audit database independe
 
 ---
 
+## Live Deployment
+
+Sentra is deployed on Render and exposes an MCP endpoint over Streamable HTTP.
+
+**Live MCP Endpoint:**
+
+https://sentra-kr6u.onrender.com/mcp
+
+**Deployment Configuration:**
+
+| Component | Configuration |
+|---|---|
+| Hosting | Render |
+| Deployment | Docker |
+| Transport | Streamable HTTP |
+| Upstream MCP Server | AgentSandboxes |
+| Upstream URL | https://agentsandboxes.fyi/mcp |
+
+### Connecting an MCP Client
+
+Configure your MCP-compatible client with the following server details:
+
+```json
+{
+  "mcpServers": {
+    "sentra": {
+      "url": "https://sentra-kr6u.onrender.com/mcp"
+    }
+  }
+}
+```
+
+### Free-Tier Considerations
+
+- The service may sleep after inactivity.
+- The first request after sleeping may take approximately a minute to complete.
+- SQLite data may be lost when the service restarts or redeploys because persistent disk storage is not configured.
+- Availability and response times depend on the hosting provider and upstream MCP server.
+
+---
+
 ## Testing
 
 Sentra includes automated tests covering detection, policy enforcement, session memory, proxy behavior, HTTP integration, and audit logging.
@@ -444,6 +490,28 @@ The test suite includes coverage for:
 - Session isolation.
 - SQLite audit logging.
 - Oversized message handling.
+
+---
+
+## Production Verification
+
+Sentra was deployed and tested using the MCP Inspector.
+
+The following checks were successfully completed:
+
+| Test | Result |
+|---|---|
+| Render deployment and startup | Passed |
+| MCP connection and initialization | Passed |
+| Upstream MCP tool discovery | Passed |
+| Successful upstream tool invocation | Passed |
+| Sensitive email detection in tool arguments | Passed — request blocked |
+| Docker container integration | Passed |
+| Automated test suite | 95 passed |
+
+**Security verification:** A test email address was submitted through a `search_listings` tool request. Sentra detected the sensitive information and blocked the request before forwarding it.
+
+Response-side sensitive-data blocking is covered by automated tests but has not been independently demonstrated against the deployed public upstream server.
 
 ---
 
